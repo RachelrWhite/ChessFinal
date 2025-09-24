@@ -1,6 +1,9 @@
 package chess;
 
 import java.util.Collection;
+import java.util.Objects;
+
+import chess.piecemoves.*;
 
 /**
  * Represents a single chess piece
@@ -12,11 +15,7 @@ public class ChessPiece {
 
     private final ChessGame.TeamColor pieceColor;
     private final PieceType type;
-
-    public ChessPiece(ChessGame.TeamColor pieceColor, ChessPiece.PieceType type) {
-        this.pieceColor = pieceColor;
-        this.type = type;
-    }
+    private MoveCalculator moveCalculator;
 
     /**
      * The various different chess piece options
@@ -29,7 +28,21 @@ public class ChessPiece {
         ROOK,
         PAWN
     }
+    public ChessPiece(ChessGame.TeamColor pieceColor, ChessPiece.PieceType type) {
+        this.pieceColor = pieceColor;
+        this.type = type;
+        this.moveCalculator = moveCalculator;
 
+        this.moveCalculator = switch (this.type) {
+            case PAWN -> new PawnMovesCalculator();
+            case ROOK -> new RookMovesCalculator();
+            case QUEEN -> new QueenMovesCalculator();
+            case KING -> new KingMovesCalculator();
+            case KNIGHT -> new KnightMovesCalculator();
+            case BISHOP -> new BishopMovesCalculator();
+        };
+
+    }
     /**
      * @return Which team this chess piece belongs to
      */
@@ -52,6 +65,29 @@ public class ChessPiece {
      * @return Collection of valid moves
      */
     public Collection<ChessMove> pieceMoves(ChessBoard board, ChessPosition myPosition) {
-        return movesCalculator.calculate(board, myPosition, this);
+        return moveCalculator.calculate(board, myPosition, this);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        ChessPiece that = (ChessPiece) o;
+        return pieceColor == that.pieceColor && type == that.type;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(pieceColor, type);
+    }
+
+    @Override
+    public String toString() {
+        return "ChessPiece{" +
+                "pieceColor=" + pieceColor +
+                ", type=" + type +
+                ", moveCalculator=" + moveCalculator +
+                '}';
     }
 }
